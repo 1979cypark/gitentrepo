@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="청용의 개발 일기">
+  <title>청용의 개발 일기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="index.html" aria-label="청용의 개발 일기 홈">청용의 개발 일기</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro" aria-labelledby="post-list-title">
+      <p class="eyebrow">Developer Journal</p>
+      <h1 id="post-list-title">최근 글</h1>
+    </section>
+
+    <div class="post-grid" id="post-list" aria-live="polite"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 청용의 개발 일기</p>
+    </div>
+  </footer>
+
+  <script src="posts.js"></script>
+  <script>
+    const postList = document.querySelector('#post-list');
+
+    // 글 목록을 카드 형태로 렌더링합니다.
+    postList.innerHTML = posts.map((post) => `
+      <article class="post-card">
+        <a href="post.html?id=${encodeURIComponent(post.id)}" aria-label="${post.title} 글 읽기">
+          <div class="post-card-content">
+            <time datetime="${post.date}">${post.date}</time>
+            <h2>${post.title}</h2>
+            <p>${post.summary}</p>
+            <span class="read-more">글 읽기 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

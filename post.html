@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="청용의 개발 일기 글 상세 페이지">
+  <title>글 상세 - 청용의 개발 일기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="index.html" aria-label="청용의 개발 일기 홈">청용의 개발 일기</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="post-detail" id="post-detail" aria-live="polite">
+      <a class="back-link" href="index.html"><span aria-hidden="true">←</span> 목록으로</a>
+      <div id="post-content"></div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 청용의 개발 일기</p>
+    </div>
+  </footer>
+
+  <script src="posts.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const postId = params.get('id');
+    const post = posts.find((item) => item.id === postId);
+    const postContent = document.querySelector('#post-content');
+
+    if (post) {
+      document.title = `${post.title} - 청용의 개발 일기`;
+      postContent.innerHTML = `
+        <header class="post-header">
+          <time datetime="${post.date}">${post.date}</time>
+          <h1>${post.title}</h1>
+          <p class="post-summary">${post.summary}</p>
+        </header>
+        <div class="post-body">
+          ${post.body.map((paragraph) => `<p>${paragraph}</p>`).join('')}
+        </div>
+      `;
+    } else {
+      postContent.innerHTML = `
+        <header class="post-header not-found">
+          <h1>글을 찾을 수 없습니다</h1>
+          <p class="post-summary">주소의 id 값이 올바른지 확인해 주세요.</p>
+          <a class="primary-button" href="index.html">목록으로 돌아가기</a>
+        </header>
+      `;
+      document.title = '글을 찾을 수 없습니다 - 청용의 개발 일기';
+    }
+  </script>
+</body>
+</html>
