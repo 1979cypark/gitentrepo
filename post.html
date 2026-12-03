@@ -6,11 +6,20 @@
   <meta name="description" content="청용의 개발 일기 글 상세 페이지">
   <title>글 상세 - 청용의 개발 일기</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <a class="site-title" href="index.html" aria-label="청용의 개발 일기 홈">청용의 개발 일기</a>
+      <nav class="main-nav" aria-label="주 메뉴">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">다크 모드</span>
+      </button>
     </div>
   </header>
 
@@ -41,6 +50,9 @@
           <time datetime="${post.date}">${post.date}</time>
           <h1>${post.title}</h1>
           <p class="post-summary">${post.summary}</p>
+          <div class="post-tags post-detail-tags" aria-label="글 태그">
+            ${post.tags.map((tag) => `<a class="post-detail-tag" href="index.html?tag=${encodeURIComponent(tag)}">#${tag}</a>`).join('')}
+          </div>
         </header>
         <div class="post-body">
           ${post.body.map((paragraph) => `<p>${paragraph}</p>`).join('')}

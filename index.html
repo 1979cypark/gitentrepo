@@ -6,11 +6,20 @@
   <meta name="description" content="청용의 개발 일기">
   <title>청용의 개발 일기</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <a class="site-title" href="index.html" aria-label="청용의 개발 일기 홈">청용의 개발 일기</a>
+      <nav class="main-nav" aria-label="주 메뉴">
+        <a class="nav-link active" href="index.html" aria-current="page">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">다크 모드</span>
+      </button>
     </div>
   </header>
 
@@ -20,6 +29,8 @@
       <h1 id="post-list-title">최근 글</h1>
     </section>
 
+    <div class="tag-filter" id="tag-filter" aria-label="태그별 글 필터"></div>
+    <p class="filter-status" id="filter-status" aria-live="polite"></p>
     <div class="post-grid" id="post-list" aria-live="polite"></div>
   </main>
 
@@ -32,20 +43,65 @@
   <script src="posts.js"></script>
   <script>
     const postList = document.querySelector('#post-list');
+    const tagFilter = document.querySelector('#tag-filter');
+    const filterStatus = document.querySelector('#filter-status');
+    const params = new URLSearchParams(window.location.search);
+    const selectedTag = params.get('tag');
 
-    // 글 목록을 카드 형태로 렌더링합니다.
-    postList.innerHTML = posts.map((post) => `
-      <article class="post-card">
-        <a href="post.html?id=${encodeURIComponent(post.id)}" aria-label="${post.title} 글 읽기">
+    const allTags = [...new Set(posts.flatMap((post) => post.tags))];
+
+    const renderPosts = (tag) => {
+      const filteredPosts = tag
+        ? posts.filter((post) => post.tags.includes(tag))
+        : posts;
+
+      postList.innerHTML = filteredPosts.map((post) => `
+        <article class="post-card">
           <div class="post-card-content">
             <time datetime="${post.date}">${post.date}</time>
-            <h2>${post.title}</h2>
+            <h2><a class="post-card-title" href="post.html?id=${encodeURIComponent(post.id)}">${post.title}</a></h2>
             <p>${post.summary}</p>
-            <span class="read-more">글 읽기 <span aria-hidden="true">→</span></span>
+            <div class="post-tags" aria-label="글 태그">
+              ${post.tags.map((postTag) => `<a class="tag" href="index.html?tag=${encodeURIComponent(postTag)}">#${postTag}</a>`).join('')}
+            </div>
+            <a class="read-more" href="post.html?id=${encodeURIComponent(post.id)}">글 읽기 <span aria-hidden="true">→</span></a>
           </div>
-        </a>
-      </article>
-    `).join('');
+        </article>
+      `).join('');
+
+      filterStatus.textContent = tag
+        ? `#${tag} 태그 글 ${filteredPosts.length}개`
+        : `전체 글 ${filteredPosts.length}개`;
+
+      document.querySelectorAll('.tag-filter-button').forEach((button) => {
+        const isActive = button.dataset.tag === (tag || '');
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    tagFilter.innerHTML = `
+      <button class="tag-filter-button${selectedTag ? '' : ' active'}" type="button" data-tag="" aria-pressed="${selectedTag ? 'false' : 'true'}">전체</button>
+      ${allTags.map((tag) => `
+        <button class="tag-filter-button${selectedTag === tag ? ' active' : ''}" type="button" data-tag="${tag}" aria-pressed="${selectedTag === tag}">#${tag}</button>
+      `).join('')}
+    `;
+
+    tagFilter.addEventListener('click', (event) => {
+      const button = event.target.closest('.tag-filter-button');
+      if (!button) return;
+
+      const tag = button.dataset.tag;
+      const nextUrl = new URL(window.location.href);
+
+      if (tag) nextUrl.searchParams.set('tag', tag);
+      else nextUrl.searchParams.delete('tag');
+
+      history.replaceState({}, '', nextUrl);
+      renderPosts(tag);
+    });
+
+    renderPosts(selectedTag);
   </script>
 </body>
 </html>
