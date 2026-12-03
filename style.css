@@ -103,6 +103,13 @@ main.container {
   letter-spacing: -0.055em;
 }
 
+.intro-announcement {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: clamp(1.05rem, 3vw, 1.25rem);
+  font-weight: 800;
+}
+
 .post-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
